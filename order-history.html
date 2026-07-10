@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>طلباتي - قطعتي</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { background: var(--bg-cream); padding-bottom: 32px; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-new      { background: var(--green-100); color: var(--green-700); }
+    .status-shipping { background: #fef3c7; color: #92400e; }
+    .status-done     { background: #d1fae5; color: #065f46; }
+    .status-cancelled{ background: var(--neutral-100); color: var(--neutral-500); }
+
+    .order-list-card {
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      transition: var(--transition);
+    }
+
+    .order-list-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+    .orders-list { padding: 0 20px 32px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+    }
+
+    .empty-state svg { color: var(--neutral-300); margin-bottom: 16px; }
+    .empty-state h3 { font-size: 20px; font-weight: 700; color: var(--neutral-700); margin-bottom: 8px; }
+    .empty-state p  { font-size: 14px; color: var(--neutral-500); margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+
+<div class="page-header" style="position:sticky;top:0;z-index:50;">
+  <a href="index.html" class="back-btn">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+  </a>
+  <span class="page-header-title">طلباتي</span>
+  <div style="width:38px;"></div>
+</div>
+
+<!-- فلاتر الحالة -->
+<div class="filter-tabs">
+  <button class="filter-tab active" data-status="" onclick="filterOrders('', this)">الكل</button>
+  <button class="filter-tab" data-status="new" onclick="filterOrders('new', this)">جديد</button>
+  <button class="filter-tab" data-status="shipping" onclick="filterOrders('shipping', this)">شحن</button>
+  <button class="filter-tab" data-status="done" onclick="filterOrders('done', this)">مكتمل</button>
+  <button class="filter-tab" data-status="cancelled" onclick="filterOrders('cancelled', this)">ملغى</button>
+</div>
+
+<div id="ordersList">
+  <p style="text-align:center;color:var(--neutral-400);padding:32px;">جاري التحميل...</p>
+</div>
+
+<script>
+const API = 'backend/api';
+
+const STATUS = {
+  new:       { label: 'طلب جديد',  cls: 'status-new',       icon: '🆕' },
+  shipping:  { label: 'قيد الشحن', cls: 'status-shipping',  icon: '📦' },
+  done:      { label: 'مكتمل',     cls: 'status-done',      icon: '✓' },
+  cancelled: { label: 'ملغى',      cls: 'status-cancelled', icon: '✗' },
+};
+
+function fmt(n)   { return new Intl.NumberFormat('en-US').format(Math.round(n)) + ' MRU'; }
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+async function filterOrders(status, btn) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  await loadOrders(status);
+}
+
+async function loadOrders(status = '') {
+  const listEl = document.getElementById('ordersList');
+  listEl.innerHTML = '<p style="text-align:center;color:var(--neutral-400);padding:32px;">جاري التحميل...</p>';
+
+  try {
+    const params = new URLSearchParams({ per_page: 50 });
+    if (status) params.set('status', status);
+
+    const res = await fetch(`${API}/orders/my-orders.php?${params}`, { credentials: 'include' });
+    if (res.status === 401) { window.location.href = 'login.html'; return; }
+
+    const result = await res.json();
+    if (!result.success) { listEl.innerHTML = '<p style="text-align:center;color:var(--error);padding:32px;">' + (result.message || 'حدث خطأ') + '</p>'; return; }
+
+    const orders = result.data.orders;
+
+    if (!orders.length) {
+      listEl.innerHTML = `
+        <div class="empty-state">
+          <svg width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="2"/>
+          </svg>
+          <h3>لا توجد طلبات</h3>
+          <p>لم تقم بأي طلبات بعد</p>
+          <a href="index.html" class="btn btn-primary">تصفح المنتجات</a>
+        </div>`;
+      return;
+    }
+
+    const html = orders.map(o => {
+      const s = STATUS[o.status] || STATUS.new;
+      return `
+        <a href="order-detail.html?id=${o.id}" class="order-list-card" style="background:white;border-radius:var(--radius-lg);margin-bottom:12px;padding:18px 20px;box-shadow:var(--shadow-sm);">
+          <div style="text-align:right;">
+            <div style="font-size:15px;font-weight:700;color:var(--neutral-800);">طلب #${o.id}</div>
+            <div style="font-size:12px;color:var(--neutral-500);margin-top:3px;">${o.store_name}</div>
+            <div style="font-size:12px;color:var(--neutral-400);margin-top:2px;">${fmtDate(o.created_at)} · ${o.items_count} منتج</div>
+          </div>
+          <div style="text-align:left;display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+            <span class="status-badge ${s.cls}">${s.icon} ${s.label}</span>
+            <span style="font-size:15px;font-weight:700;color:var(--neutral-900);">${fmt(o.total_amount)}</span>
+          </div>
+        </a>`;
+    }).join('');
+
+    listEl.innerHTML = `<div class="orders-list">${html}</div>`;
+  } catch {
+    listEl.innerHTML = '<p style="text-align:center;color:var(--error);padding:32px;">تعذر تحميل الطلبات</p>';
+  }
+}
+
+loadOrders();
+</script>
+</body>
+</html>

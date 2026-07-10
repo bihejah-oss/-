@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تفاصيل الطلب - قطعتي</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { background: var(--bg-cream); padding-bottom: 40px; }
+
+    .detail-section {
+      background: white;
+      border-radius: var(--radius-lg);
+      margin: 14px 20px 0;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .detail-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--neutral-600);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .detail-section-title svg { color: var(--green-700); }
+
+    /* Timeline */
+    .status-timeline {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      padding: 4px 0 8px;
+    }
+
+    .timeline-step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .timeline-step::before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      right: 50%;
+      width: 100%;
+      height: 3px;
+      background: var(--neutral-200);
+      z-index: 0;
+    }
+
+    .timeline-step:last-child::before { display: none; }
+    .timeline-step:first-child::before { right: 0; width: 50%; }
+
+    .timeline-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--neutral-200);
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px var(--neutral-300);
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      margin-bottom: 8px;
+      transition: var(--transition);
+    }
+
+    .timeline-step.active .timeline-dot {
+      background: var(--green-700);
+      box-shadow: 0 0 0 2px var(--green-400);
+    }
+
+    .timeline-step.done .timeline-dot {
+      background: var(--success);
+      box-shadow: 0 0 0 2px #6ee7b7;
+    }
+
+    .timeline-step.active::before,
+    .timeline-step.done::before {
+      background: var(--green-400);
+    }
+
+    .timeline-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--neutral-500);
+    }
+
+    .timeline-step.active .timeline-label,
+    .timeline-step.done .timeline-label {
+      color: var(--green-700);
+    }
+
+    /* Items */
+    .order-item-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--neutral-100);
+    }
+
+    .order-item-row:last-child { border-bottom: none; }
+
+    .order-item-img {
+      width: 58px;
+      height: 58px;
+      border-radius: var(--radius-md);
+      object-fit: contain;
+      background: var(--bg-light);
+      flex-shrink: 0;
+      padding: 6px;
+    }
+
+    .order-item-info { flex: 1; text-align: right; }
+    .order-item-name  { font-size: 14px; font-weight: 600; color: var(--neutral-800); }
+    .order-item-meta  { font-size: 12px; color: var(--neutral-500); margin-top: 2px; }
+    .order-item-price { font-size: 14px; font-weight: 700; color: var(--green-700); flex-shrink: 0; text-align: left; }
+
+    /* Cost summary */
+    .cost-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 14px;
+      color: var(--neutral-600);
+      border-bottom: 1px solid var(--neutral-100);
+    }
+
+    .cost-row:last-child { border-bottom: none; }
+    .cost-row.total { font-size: 17px; font-weight: 700; color: var(--neutral-900); }
+    .cost-row.discount { color: var(--success); }
+
+    /* Success banner */
+    .success-banner {
+      background: linear-gradient(135deg, var(--green-700), var(--green-600));
+      margin: 0;
+      padding: 24px 20px;
+      text-align: center;
+      color: white;
+    }
+
+    .success-banner h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .success-banner p  { font-size: 14px; opacity: 0.85; }
+  </style>
+</head>
+<body>
+
+<div class="page-header" style="position:sticky;top:0;z-index:50;">
+  <a href="order-history.html" class="back-btn" id="backBtn">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+  </a>
+  <span class="page-header-title" id="pageTitle">تفاصيل الطلب</span>
+  <div style="width:38px;"></div>
+</div>
+
+<div id="pageContent">
+  <p style="text-align:center;color:var(--neutral-400);padding:48px;">جاري التحميل...</p>
+</div>
+
+<script>
+const API    = 'backend/api';
+const params = new URLSearchParams(window.location.search);
+const orderId = parseInt(params.get('id') || '0');
+const isNew   = params.get('new') === '1';
+
+if (isNew) {
+  document.getElementById('backBtn').href = 'index.html';
+}
+
+const STATUS_STEPS = ['new', 'shipping', 'done'];
+const STATUS_LABELS = {
+  new:       'طلب جديد',
+  shipping:  'قيد الشحن',
+  done:      'مكتمل',
+  cancelled: 'ملغى',
+};
+
+function fmt(n)   { return new Intl.NumberFormat('en-US').format(Math.round(n)) + ' MRU'; }
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function renderTimeline(status) {
+  if (status === 'cancelled') {
+    return `<div style="text-align:center;padding:12px;background:#fef2f2;border-radius:var(--radius-md);font-size:14px;font-weight:700;color:var(--error);">تم إلغاء الطلب</div>`;
+  }
+  const currentIdx = STATUS_STEPS.indexOf(status);
+  const steps = [
+    { key: 'new',      icon: '📋', label: 'تم الطلب' },
+    { key: 'shipping', icon: '📦', label: 'قيد الشحن' },
+    { key: 'done',     icon: '✓',  label: 'تم التسليم' },
+  ];
+  return `
+    <div class="status-timeline">
+      ${steps.map((step, i) => {
+        const stepIdx = STATUS_STEPS.indexOf(step.key);
+        const cls = stepIdx < currentIdx ? 'done' : stepIdx === currentIdx ? 'active' : '';
+        return `
+          <div class="timeline-step ${cls}">
+            <div class="timeline-dot">${step.icon}</div>
+            <div class="timeline-label">${step.label}</div>
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+async function loadOrder() {
+  if (!orderId) {
+    document.getElementById('pageContent').innerHTML = '<p style="text-align:center;color:var(--error);padding:48px;">معرّف الطلب غير صحيح</p>';
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API}/orders/detail.php?id=${orderId}`, { credentials: 'include' });
+    if (res.status === 401) { window.location.href = 'login.html'; return; }
+
+    const result = await res.json();
+    if (!result.success) {
+      document.getElementById('pageContent').innerHTML = `<p style="text-align:center;color:var(--error);padding:48px;">${result.message || 'الطلب غير موجود'}</p>`;
+      return;
+    }
+
+    const o = result.data;
+    document.getElementById('pageTitle').textContent = `طلب #${o.id}`;
+
+    const subtotal = o.total_amount - o.shipping_cost + o.discount_amount;
+
+    const itemsHtml = (o.items || []).map(item => `
+      <div class="order-item-row">
+        <img
+          src="${item.main_image || 'https://images.pexels.com/photos/3807517/pexels-photo-3807517.jpeg?auto=compress&w=70'}"
+          alt="${item.product_name}"
+          class="order-item-img"
+        />
+        <div class="order-item-info">
+          <div class="order-item-name">${item.product_name}</div>
+          <div class="order-item-meta">الكمية: ${item.quantity} × ${fmt(item.unit_price)}</div>
+        </div>
+        <div class="order-item-price">${fmt(item.line_total)}</div>
+      </div>
+    `).join('');
+
+    const discountHtml = o.discount_amount > 0
+      ? `<div class="cost-row discount"><span>خصم الكوبون</span><span>- ${fmt(o.discount_amount)}</span></div>`
+      : '';
+
+    document.getElementById('pageContent').innerHTML = `
+      ${isNew ? `
+        <div class="success-banner">
+          <div style="font-size:48px;margin-bottom:8px;">🎉</div>
+          <h2>تم تأكيد طلبك!</h2>
+          <p>سيتواصل معك التاجر قريباً لتنسيق التوصيل</p>
+        </div>` : ''}
+
+      <div class="detail-section">
+        <div class="detail-section-title">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          حالة الطلب
+        </div>
+        ${renderTimeline(o.status)}
+        <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;color:var(--neutral-500);">
+          <span>رقم الطلب: #${o.id}</span>
+          <span>${fmtDate(o.created_at)}</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          عنوان التوصيل
+        </div>
+        <div style="text-align:right;line-height:1.8;color:var(--neutral-700);font-size:14px;">
+          <strong>${o.customer_name}</strong><br/>
+          ${o.customer_phone || ''}<br/>
+          ${o.city || ''}${o.zone_name ? ' · ' + o.zone_name : ''}<br/>
+          ${o.address_line || ''}
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          المتجر
+        </div>
+        <div style="text-align:right;font-size:14px;color:var(--neutral-700);">
+          <strong>${o.store_name}</strong>
+          ${o.store_city ? `<span style="color:var(--neutral-500);"> · ${o.store_city}</span>` : ''}
+          ${o.store_phone ? `<br/><a href="tel:${o.store_phone}" style="color:var(--green-700);">${o.store_phone}</a>` : ''}
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          المنتجات المطلوبة
+        </div>
+        ${itemsHtml}
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          ملخص التكاليف
+        </div>
+        <div class="cost-row"><span>المجموع الفرعي</span><span>${fmt(subtotal)}</span></div>
+        <div class="cost-row"><span>الشحن${o.zone_name ? ' (' + o.zone_name + ')' : ''}</span><span>${fmt(o.shipping_cost)}</span></div>
+        ${discountHtml}
+        <div class="cost-row total"><span>الإجمالي</span><span style="color:var(--green-700);">${fmt(o.total_amount)}</span></div>
+      </div>
+
+      ${o.notes ? `
+        <div class="detail-section">
+          <div class="detail-section-title">ملاحظات الطلب</div>
+          <p style="font-size:14px;color:var(--neutral-700);line-height:1.7;">${o.notes}</p>
+        </div>` : ''}
+
+      <div style="padding:20px;text-align:center;">
+        <a href="order-history.html" class="btn btn-outline" style="margin-left:8px;">كل الطلبات</a>
+        <a href="index.html" class="btn btn-primary">متابعة التسوق</a>
+      </div>
+    `;
+  } catch {
+    document.getElementById('pageContent').innerHTML = '<p style="text-align:center;color:var(--error);padding:48px;">تعذر تحميل الطلب</p>';
+  }
+}
+
+loadOrder();
+</script>
+</body>
+</html>
