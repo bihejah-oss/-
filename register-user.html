@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إنشاء حساب جديد - قطعتي</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body style="background: var(--bg-cream); min-height: 100vh;">
+
+<div class="page-header">
+  <a href="register.html" class="back-btn">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+  </a>
+  <span class="page-header-title">إنشاء حساب جديد</span>
+  <div style="width:38px;"></div>
+</div>
+
+<div style="padding: 28px 20px 40px; max-width: 540px; margin: 0 auto;">
+  <form onsubmit="handleRegister(event)">
+    <div class="form-group">
+      <label class="form-label">اسم المستخدم</label>
+      <input type="text" class="form-input" id="regFullName" placeholder="أدخل اسمك الكامل" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">رقم الهاتف</label>
+      <input type="tel" class="form-input" id="regPhone" placeholder="+222 XXXXXXXX" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">البريد الإلكتروني (اختياري)</label>
+      <input type="email" class="form-input" id="regEmail" placeholder="example@email.com" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">كلمة المرور</label>
+      <div class="form-input-icon">
+        <input type="password" class="form-input" id="regPassword" placeholder="أدخل كلمة المرور" />
+        <button type="button" class="input-icon-btn" onclick="togglePass('regPassword', 'eyeReg')">
+          <svg id="eyeReg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div style="height: 8px;"></div>
+
+    <button type="submit" class="btn btn-primary btn-full">إنشاء حساب</button>
+  </form>
+
+  <div class="auth-footer" style="margin-top: 24px;">
+    لديك حساب بالفعل؟ <a href="login.html">تسجيل الدخول</a>
+  </div>
+</div>
+
+<script>
+function togglePass(inputId, iconId) {
+  const input = document.getElementById(inputId);
+  const icon = document.getElementById(iconId);
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  } else {
+    input.type = 'password';
+    icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  }
+}
+
+function handleRegister(e) {
+  e.preventDefault();
+  const full_name = document.getElementById('regFullName').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+
+  if (!full_name || !phone || !password) {
+    alert('الرجاء تعبئة الاسم ورقم الهاتف وكلمة المرور');
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'جاري إنشاء الحساب...';
+
+  fetch('backend/api/auth/register-user.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ full_name, phone, email: email || null, password })
+  })
+    .then(res => res.json())
+    .then(result => {
+      if (result.success) {
+        window.location.href = 'index.html';
+      } else {
+        alert(result.message || 'تعذر إنشاء الحساب');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'إنشاء حساب';
+      }
+    })
+    .catch(() => {
+      alert('تعذر الاتصال بالخادم');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'إنشاء حساب';
+    });
+}
+</script>
+</body>
+</html>

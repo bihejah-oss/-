@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تفاصيل المنتج - قطعتي</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { background: white; padding-bottom: 100px; }
+    .img-gallery { position: relative; background: var(--bg-light); }
+    .thumb-row {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      background: white;
+      overflow-x: auto;
+    }
+    .thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-md);
+      object-fit: contain;
+      background: var(--bg-light);
+      padding: 6px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+    .thumb.active { border-color: var(--green-600); }
+    .stars { color: #f59e0b; font-size: 16px; letter-spacing: 1px; }
+
+    /* Product switcher tabs */
+    .product-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 16px 0;
+      background: white;
+      border-bottom: 1px solid var(--neutral-100);
+    }
+    .product-tab {
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      border: 1.5px solid var(--neutral-300);
+      background: white;
+      color: var(--neutral-600);
+      cursor: pointer;
+      font-family: inherit;
+      transition: var(--transition);
+    }
+    .product-tab.active {
+      background: var(--green-700);
+      border-color: var(--green-700);
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header" style="position: sticky; top: 0; z-index: 50;">
+  <a href="index.html" class="back-btn">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+  </a>
+  <span class="page-header-title" id="pageTitle">تفاصيل المنتج</span>
+  <button class="navbar-icon" style="color:rgba(255,255,255,0.85);" onclick="shareProduct()">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+  </button>
+</div>
+
+<div class="img-gallery">
+  <button class="wishlist-btn-float" id="wishBtn" onclick="toggleWish()">
+    <svg id="wishIcon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+  </button>
+  <img id="mainImg" src="public/images/5886693583790738917_121.jpg" alt="المنتج" class="product-detail-img" />
+</div>
+
+<!-- Thumbnail row -->
+<div class="thumb-row" id="thumbRow">
+  <img src="public/images/5886693583790738917_121.jpg" class="thumb active" onclick="switchImg(this)" alt="" />
+  <img src="public/images/5886693583790738917_121 copy.jpg" class="thumb" onclick="switchImg(this)" alt="" />
+  <img src="public/images/5886693583790738918_120.jpg" class="thumb" onclick="switchImg(this)" alt="" />
+  <img src="public/images/5886693583790738918_120 copy.jpg" class="thumb" onclick="switchImg(this)" alt="" />
+  <img src="public/images/5886693583790738916_120.jpg" class="thumb" onclick="switchImg(this)" alt="" />
+  <img src="public/images/5886693583790738916_120 copy.jpg" class="thumb" onclick="switchImg(this)" alt="" />
+  <img src="public/images/5886693583790738915_120.jpg" class="thumb" onclick="switchImg(this)" alt="" />
+  <img src="public/images/5886693583790738919_121.jpg" class="thumb" onclick="switchImg(this)" alt="" />
+  <img src="public/images/5886693583790738920_121.jpg" class="thumb" onclick="switchImg(this)" alt="" />
+</div>
+
+<!-- All Products tabs -->
+<div class="product-tabs">
+  <button class="product-tab active" onclick="loadProduct(0, this)">بطارية يواسا YBX3005</button>
+  <button class="product-tab" onclick="loadProduct(1, this)">إطار ميشلان 4SUV</button>
+  <button class="product-tab" onclick="loadProduct(2, this)">طقم تنظيف 18 قطعة</button>
+  <button class="product-tab" onclick="loadProduct(3, this)">موتور بادئ تشغيل</button>
+  <button class="product-tab" onclick="loadProduct(4, this)">جهاز AIMAPOW</button>
+  <button class="product-tab" onclick="loadProduct(5, this)">أغطية مقاعد جلد</button>
+</div>
+
+<div class="product-detail-body" id="productBody">
+  <!-- Filled by JS -->
+</div>
+
+<!-- Action buttons -->
+<div class="product-detail-actions">
+  <button class="btn btn-primary" style="flex:1;">تواصل مع التاجر</button>
+  <button class="btn btn-outline-gold" style="flex:1;" id="cartBtn" onclick="addToCart()">أضف إلى السلة</button>
+</div>
+
+<script>
+const PRODUCTS = [
+  {
+    name: 'بطارية يواسا YBX3005 - 60 أمبير',
+    rating: 4.8,
+    reviews: 128,
+    price: '2,800',
+    store: 'متجر البطاريات الأول',
+    city: 'نواكشوط',
+    stock: 15,
+    desc: 'بطارية يواسا عالية الجودة YBX3005، سعة 60 أمبير بجهد 12 فولت. تتميز بعمر تشغيل طويل وأداء ممتاز في الظروف الجوية القاسية، مثالية للاستخدام اليومي مع ضمان سنة كاملة.\n\n• الجهد: 12 فولت\n• السعة: 60 أمبير/ساعة\n• تيار التشغيل البارد: 500 أمبير\n• الوزن: 15 كجم',
+    img: 'public/images/5886693583790738917_121.jpg',
+    badge: 'الأعلى مبيعاً'
+  },
+  {
+    name: 'إطار ميشلان بايلوت سبورت 4SUV',
+    rating: 4.9,
+    reviews: 214,
+    price: '3,200',
+    store: 'متجر الإطارات الذهبية',
+    city: 'نواكشوط',
+    stock: 8,
+    desc: 'إطار ميشلان بايلوت سبورت 4SUV، مصمم خصيصاً لسيارات الدفع الرباعي. يوفر أداء استثنائياً على الطرق الجافة والمبللة مع هدوء ملحوظ في القيادة.\n\n• مقاس: 235/55 R18\n• مؤشر السرعة: Y (300 كم/س)\n• مؤشر الحمل: 100\n• النمط: صيفي عالي الأداء',
+    img: 'public/images/5886693583790738918_120.jpg',
+    badge: 'مميز'
+  },
+  {
+    name: 'طقم أدوات تنظيف السيارة - 18 قطعة',
+    rating: 4.6,
+    reviews: 93,
+    price: '850',
+    store: 'متجر الكار كير',
+    city: 'نوااكشوط',
+    stock: 30,
+    desc: 'طقم متكامل لتنظيف السيارة يشمل 18 قطعة متنوعة: فرش مثقاب، فرش تفصيلية، شفرات مطاط، قفازات تنظيف، مناشف مايكروفايبر وأكثر. مثالي للتنظيف الاحترافي.\n\n• فرش مثقاب 3 قطع بأحجام مختلفة\n• 5 فرش تفصيلية\n• قفاز شنيل للغسيل\n• 2 منشفة مايكروفايبر\n• شفرة تجفيف قابلة للتمديد',
+    img: 'public/images/5886693583790738916_120.jpg',
+    badge: null
+  },
+  {
+    name: 'موتور بادئ تشغيل السيارة',
+    rating: 4.5,
+    reviews: 57,
+    price: '1,500',
+    store: 'متجر قطع المحركات',
+    city: 'نواكشوط',
+    stock: 5,
+    desc: 'موتور بادئ تشغيل احترافي لجميع أنواع السيارات، مصنوع من مواد عالية الجودة ومتوافق مع معظم موديلات السيارات الأوروبية والآسيوية.\n\n• الجهد: 12 فولت\n• الطاقة: 1.4 كيلوواط\n• عدد الأسنان: 10\n• ضمان 6 أشهر',
+    img: 'public/images/5886693583790738915_120.jpg',
+    badge: null
+  },
+  {
+    name: 'جهاز بدء تشغيل AIMAPOW محمول',
+    rating: 4.7,
+    reviews: 176,
+    price: '1,100',
+    store: 'متجر الكهرباء والإلكترونيات',
+    city: 'نواكشوط',
+    stock: 20,
+    desc: 'جهاز بدء تشغيل محمول AIMAPOW قوي ومتعدد الاستخدامات، يمكنه تشغيل سيارتك في حالة نفاد البطارية بسهولة تامة. يعمل أيضاً كبنك طاقة لشحن الأجهزة المحمولة.\n\n• قوة الذروة: 2000 أمبير\n• سعة البطارية: 20,000 مللي أمبير\n• منافذ USB × 2\n• مدمج: مصباح LED\n• يدعم محركات حتى 8 لتر',
+    img: 'public/images/5886693583790738919_121.jpg',
+    badge: 'جديد'
+  },
+  {
+    name: 'أغطية مقاعد جلد فاخر - أسود وأحمر',
+    rating: 4.8,
+    reviews: 112,
+    price: '1,950',
+    store: 'متجر الإكسسوارات الداخلية',
+    city: 'نواكشوط',
+    stock: 12,
+    desc: 'أغطية مقاعد من الجلد الصناعي عالي الجودة، تصميم رياضي فاخر بألوان أسود وأحمر. سهلة التركيب وتلائم معظم أنواع السيارات.\n\n• مادة: جلد PU عالي الجودة\n• يشمل: المقعدين الأماميين + الخلفي\n• مقاوم للماء\n• سهل التنظيف\n• متوافق مع معظم موديلات السيارات',
+    img: 'public/images/5886693583790738920_121.jpg',
+    badge: null
+  }
+];
+
+let activeIdx = 0;
+
+function renderStars(rating) {
+  const full = Math.floor(rating);
+  const half = rating % 1 >= 0.5;
+  let s = '';
+  for (let i = 0; i < full; i++) s += '★';
+  if (half) s += '½';
+  return s;
+}
+
+function loadProduct(idx, tabEl) {
+  activeIdx = idx;
+  const p = PRODUCTS[idx];
+
+  document.querySelectorAll('.product-tab').forEach(t => t.classList.remove('active'));
+  if (tabEl) tabEl.classList.add('active');
+
+  document.getElementById('mainImg').src = p.img;
+  document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+
+  document.getElementById('productBody').innerHTML = `
+    <div class="product-detail-name">${p.name}</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-direction:row-reverse;justify-content:flex-end;">
+      <span class="stars">${renderStars(p.rating)}</span>
+      <span style="color:var(--neutral-500);font-size:13px;">(${p.reviews} تقييم)</span>
+    </div>
+    <div class="product-detail-price">${p.price} <span style="font-size:16px;font-weight:500;color:var(--neutral-500);">MRU</span></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:12px;">
+      <span style="background:var(--green-100);color:var(--green-700);font-size:12px;font-weight:700;padding:4px 10px;border-radius:var(--radius-full);">متوفر</span>
+      <span style="color:var(--neutral-400);font-size:13px;">الكمية: ${p.stock} قطعة</span>
+      ${p.badge ? `<span style="background:var(--gold-200);color:var(--gold-700);font-size:11px;font-weight:700;padding:3px 8px;border-radius:var(--radius-full);">${p.badge}</span>` : ''}
+    </div>
+    <div class="store-card">
+      <a href="#" class="btn btn-primary" style="padding:9px 18px;font-size:13px;">زيارة المتجر</a>
+      <div class="store-info">
+        <div>
+          <div class="store-name">${p.store}</div>
+          <div style="font-size:12px;color:var(--neutral-500);">${p.city}، موريتانيا</div>
+        </div>
+        <div class="store-avatar">
+          <svg width="22" height="22" fill="none" stroke="var(--neutral-400)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="product-desc" style="white-space:pre-line;">${p.desc}</div>
+  `;
+
+  document.getElementById('cartBtn').textContent = 'أضف إلى السلة';
+  document.getElementById('cartBtn').style.cssText = '';
+}
+
+function switchImg(thumb) {
+  document.getElementById('mainImg').src = thumb.src;
+  document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+  thumb.classList.add('active');
+}
+
+/*
+ * حماية المفضلة والسلة: نتحقق أن المستخدم مسجّل دخوله
+ * (backend/api/auth/check-session.php) قبل السماح له بإضافة
+ * أي منتج للمفضلة أو للسلة.
+ */
+let __sessionCache = null;
+
+async function isLoggedIn() {
+  if (__sessionCache !== null) return __sessionCache;
+  try {
+    const res = await fetch('backend/api/auth/check-session.php', { credentials: 'include' });
+    const result = await res.json();
+    __sessionCache = !!(result.success && result.data && result.data.logged_in);
+  } catch (err) {
+    __sessionCache = false;
+  }
+  return __sessionCache;
+}
+
+async function toggleWish() {
+  const loggedIn = await isLoggedIn();
+  if (!loggedIn) {
+    alert('يجب تسجيل الدخول أولاً لإضافة المنتج إلى المفضلة');
+    window.location.href = 'login.html';
+    return;
+  }
+  const btn = document.getElementById('wishBtn');
+  const icon = document.getElementById('wishIcon');
+  btn.classList.toggle('active');
+  if (btn.classList.contains('active')) {
+    icon.setAttribute('fill', '#dc2626');
+    icon.setAttribute('stroke', '#dc2626');
+  } else {
+    icon.setAttribute('fill', 'none');
+    icon.setAttribute('stroke', 'currentColor');
+  }
+}
+
+async function addToCart() {
+  const loggedIn = await isLoggedIn();
+  if (!loggedIn) {
+    alert('يجب تسجيل الدخول أولاً لإضافة المنتج إلى السلة');
+    window.location.href = 'login.html';
+    return;
+  }
+  const btn = document.getElementById('cartBtn');
+  btn.textContent = 'تمت الإضافة ✓';
+  btn.style.background = 'var(--green-50)';
+  btn.style.color = 'var(--green-700)';
+  btn.style.borderColor = 'var(--green-400)';
+  setTimeout(() => {
+    btn.textContent = 'أضف إلى السلة';
+    btn.style.cssText = '';
+  }, 2000);
+}
+
+function shareProduct() {
+  if (navigator.share) {
+    const p = PRODUCTS[activeIdx];
+    navigator.share({ title: p.name, url: window.location.href });
+  }
+}
+
+// Load from URL param or default
+const params = new URLSearchParams(window.location.search);
+const id = parseInt(params.get('id') || '3') - 1;
+const startIdx = (id >= 0 && id < PRODUCTS.length) ? id : 0;
+loadProduct(startIdx, document.querySelectorAll('.product-tab')[startIdx]);
+</script>
+
+</body>
+</html>

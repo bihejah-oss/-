@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم - قطعتي</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { padding-bottom: 80px; }
+  </style>
+</head>
+<body class="dashboard-page">
+
+<div class="page-header">
+  <button class="menu-btn">
+    <span></span><span></span><span></span>
+  </button>
+  <span class="page-header-title">لوحة التحكم</span>
+  <div style="width: 38px;"></div>
+</div>
+
+<p class="dashboard-subtitle">إليك ملخص منجرك اليوم</p>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-number" id="statOrders">--</div>
+    <div class="stat-label">إجمالي الطلبات</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" id="statProducts">--</div>
+    <div class="stat-label">إجمالي المنتجات</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" id="statVisits" style="font-size: 26px;">--</div>
+    <div class="stat-label">عدد الزيارات</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" id="statEarnings" style="font-size: 24px; color: var(--green-700);">--</div>
+    <div class="stat-label">إجمالي الأرباح</div>
+  </div>
+</div>
+
+<p class="section-title-plain">آخر الطلبات</p>
+
+<div id="recentOrdersList">
+  <p style="text-align:center;color:var(--neutral-400);padding:16px;">جاري تحميل الطلبات...</p>
+</div>
+
+<div style="padding: 8px 20px 0; text-align: center;">
+  <a href="orders.html" class="btn btn-outline" style="width: calc(100% - 0px);">عرض كل الطلبات</a>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <a href="index.html" class="bottom-nav-item">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    الرئيسة
+  </a>
+  <a href="earnings.html" class="bottom-nav-item">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    الأرباح
+  </a>
+  <a href="products.html" class="bottom-nav-item">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    إدارة المنتجات
+  </a>
+  <a href="orders.html" class="bottom-nav-item">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+    الطلبات
+  </a>
+  <a href="dashboard.html" class="bottom-nav-item active">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    لوحة التحكم
+  </a>
+</nav>
+
+<script>
+const STATUS_LABELS = {
+  new: { text: 'طلب جديد', cls: 'new', icon: '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>' },
+  shipping: { text: 'قيد الشحن', cls: 'shipping', icon: '<span>📦</span>' },
+  done: { text: 'مكتمل', cls: 'done', icon: '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>' },
+  cancelled: { text: 'ملغى', cls: 'done', icon: '' }
+};
+
+function formatDate(isoString) {
+  const d = new Date(isoString);
+  return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function formatNumber(n) {
+  return new Intl.NumberFormat('en-US').format(Math.round(n));
+}
+
+async function loadDashboard() {
+  try {
+    const res = await fetch('backend/api/dashboard/stats.php', { credentials: 'include' });
+    const result = await res.json();
+
+    if (!result.success) {
+      if (res.status === 401) window.location.href = 'login.html';
+      return;
+    }
+
+    const d = result.data;
+    document.getElementById('statOrders').textContent = formatNumber(d.total_orders);
+    document.getElementById('statProducts').textContent = formatNumber(d.total_products);
+    document.getElementById('statVisits').textContent = formatNumber(d.total_visits);
+    document.getElementById('statEarnings').textContent = formatNumber(d.total_earnings) + ' MRU';
+
+    const listEl = document.getElementById('recentOrdersList');
+    if (!d.recent_orders.length) {
+      listEl.innerHTML = '<p style="text-align:center;color:var(--neutral-400);padding:16px;">لا توجد طلبات بعد</p>';
+      return;
+    }
+
+    listEl.innerHTML = d.recent_orders.map(o => {
+      const s = STATUS_LABELS[o.status] || STATUS_LABELS.new;
+      return `
+        <div class="order-card">
+          <div class="order-card-left">
+            <div class="order-id">#${o.id}</div>
+            <div class="order-amount">${formatNumber(o.total_amount)} MRU</div>
+          </div>
+          <div class="order-card-right">
+            <div class="order-status ${s.cls}">${s.icon} ${s.text}</div>
+            <div class="order-date">${formatDate(o.created_at)}</div>
+          </div>
+        </div>`;
+    }).join('');
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>

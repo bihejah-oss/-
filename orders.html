@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الطلبات - قطعتي</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { background: var(--bg-cream); padding-bottom: 100px; }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <a href="dashboard.html" class="back-btn">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+  </a>
+  <span class="page-header-title">الطلبات</span>
+  <button class="menu-btn">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+
+<div class="filter-tabs">
+  <button class="filter-tab active" onclick="filterOrders('all', this)">الكل</button>
+  <button class="filter-tab" onclick="filterOrders('new', this)">جديد</button>
+  <button class="filter-tab" onclick="filterOrders('shipping', this)">قيد الشحن</button>
+  <button class="filter-tab" onclick="filterOrders('done', this)">مكتمل</button>
+</div>
+
+<div class="orders-list" id="ordersList">
+  <p style="text-align:center;color:var(--neutral-400);padding:24px;">جاري تحميل الطلبات...</p>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <a href="index.html" class="bottom-nav-item">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    الرئيسة
+  </a>
+  <a href="earnings.html" class="bottom-nav-item">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    الأرباح
+  </a>
+  <a href="products.html" class="bottom-nav-item">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    إدارة المنتجات
+  </a>
+  <a href="orders.html" class="bottom-nav-item active">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+    الطلبات
+  </a>
+  <a href="dashboard.html" class="bottom-nav-item">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    لوحة التحكم
+  </a>
+</nav>
+
+<script>
+const STATUS_META = {
+  new:      { text: 'جديد',      nextLabel: 'تأكيد الشحن',   next: 'shipping', color: 'var(--green-600)' },
+  shipping: { text: 'قيد الشحن', nextLabel: 'تأكيد الاستلام', next: 'done',     color: 'var(--success)' },
+  done:     { text: 'مكتمل',     nextLabel: null,             next: null,       color: null },
+  cancelled:{ text: 'ملغى',      nextLabel: null,             next: null,       color: null }
+};
+
+let currentFilter = 'all';
+
+function formatDate(isoString) {
+  return new Date(isoString).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function renderOrders(orders) {
+  const listEl = document.getElementById('ordersList');
+  if (!orders.length) {
+    listEl.innerHTML = '<p style="text-align:center;color:var(--neutral-400);padding:24px;">لا توجد طلبات</p>';
+    return;
+  }
+  listEl.innerHTML = orders.map(o => {
+    const meta = STATUS_META[o.status] || STATUS_META.new;
+    const btn = meta.next
+      ? `<button onclick="changeStatus(${o.id}, '${meta.next}', this)" style="margin-top:8px;font-size:12px;padding:4px 10px;border-radius:6px;border:1.5px solid ${meta.color};background:transparent;color:${meta.color};cursor:pointer;font-family:inherit;font-weight:600;">${meta.nextLabel}</button>`
+      : '';
+    return `
+      <div class="order-list-card" data-status="${o.status}">
+        <div style="text-align:right;">
+          <div style="font-weight:700;font-size:15px;color:var(--neutral-800);">عميل: ${o.customer_name}</div>
+          <div class="order-status ${o.status}" style="margin-top:6px;">${meta.text}</div>
+          <div class="order-date">${formatDate(o.created_at)}</div>
+        </div>
+        <div style="text-align:left;">
+          <div class="order-id">#${o.id}</div>
+          <div class="order-amount">${new Intl.NumberFormat('en-US').format(o.total_amount)} MRU</div>
+          ${btn}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function loadOrders(status = 'all') {
+  currentFilter = status;
+  const listEl = document.getElementById('ordersList');
+  listEl.innerHTML = '<p style="text-align:center;color:var(--neutral-400);padding:24px;">جاري التحميل...</p>';
+  try {
+    const res = await fetch(`backend/api/orders/list.php?status=${status}`, { credentials: 'include' });
+    const result = await res.json();
+    if (!result.success) {
+      if (res.status === 401) window.location.href = 'login.html';
+      return;
+    }
+    renderOrders(result.data);
+  } catch (err) {
+    listEl.innerHTML = '<p style="text-align:center;color:var(--error);padding:24px;">تعذر تحميل الطلبات</p>';
+  }
+}
+
+function filterOrders(status, tab) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  loadOrders(status);
+}
+
+async function changeStatus(orderId, newStatus, btn) {
+  btn.disabled = true;
+  try {
+    const res = await fetch('backend/api/orders/update-status.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ order_id: orderId, status: newStatus })
+    });
+    const result = await res.json();
+    if (result.success) {
+      loadOrders(currentFilter);
+    } else {
+      alert(result.message || 'تعذر تحديث حالة الطلب');
+      btn.disabled = false;
+    }
+  } catch (err) {
+    alert('تعذر الاتصال بالخادم');
+    btn.disabled = false;
+  }
+}
+
+loadOrders();
+</script>
+
+</body>
+</html>

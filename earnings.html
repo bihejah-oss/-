@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الأرباح - قطعتي</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { background: var(--bg-cream); padding-bottom: 100px; }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <a href="dashboard.html" class="back-btn">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+  </a>
+  <span class="page-header-title">الأرباح</span>
+  <button class="menu-btn">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+
+<div class="earnings-hero">
+  <div class="earnings-total-label">إجمالي الأرباح</div>
+  <div class="earnings-total-amount" id="earningsTotal">-- MRU</div>
+  <div class="earnings-period">هذا الشهر</div>
+</div>
+
+<div class="earnings-details">
+  <h3 style="text-align:right;font-size:17px;font-weight:700;color:var(--neutral-800);margin-bottom:14px;">تفاصيل الأرباح</h3>
+
+  <div class="earnings-row">
+    <div class="earnings-row-value" id="rowSales">-- MRU</div>
+    <div class="earnings-row-label">مبيعات المنتجات</div>
+  </div>
+
+  <div class="earnings-row">
+    <div class="earnings-row-value" id="rowShipping">-- MRU</div>
+    <div class="earnings-row-label">تكلفة الشحن</div>
+  </div>
+
+  <div class="earnings-row">
+    <div class="earnings-row-value" id="rowCommission" style="color: var(--error);">-- MRU</div>
+    <div class="earnings-row-label">العمولات</div>
+  </div>
+
+  <div class="earnings-row" style="background: var(--green-50); border: 1.5px solid var(--green-200);">
+    <div class="earnings-row-value" id="rowNet" style="color: var(--green-700);">-- MRU</div>
+    <div class="earnings-row-label" style="font-weight: 700; color: var(--neutral-900);">صافي الأرباح</div>
+  </div>
+</div>
+
+<div style="padding: 8px 20px 0;">
+  <h3 style="text-align:right;font-size:17px;font-weight:700;color:var(--neutral-800);margin-bottom:14px;">الأرباح الشهرية</h3>
+  <div style="background:white;border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-sm);">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;height:120px;gap:8px;" id="chartContainer">
+      <p style="text-align:center;color:var(--neutral-400);width:100%;">جاري التحميل...</p>
+    </div>
+  </div>
+</div>
+
+<div style="padding: 20px;">
+  <button class="btn btn-gold btn-full" id="withdrawBtn" onclick="requestWithdraw()">طلب سحب الأرباح</button>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <a href="index.html" class="bottom-nav-item">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    الرئيسة
+  </a>
+  <a href="earnings.html" class="bottom-nav-item active">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    الأرباح
+  </a>
+  <a href="products.html" class="bottom-nav-item">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    إدارة المنتجات
+  </a>
+  <a href="orders.html" class="bottom-nav-item">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+    الطلبات
+  </a>
+  <a href="dashboard.html" class="bottom-nav-item">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    لوحة التحكم
+  </a>
+</nav>
+
+<script>
+function fmt(n) {
+  return new Intl.NumberFormat('en-US').format(Math.round(n));
+}
+
+async function loadEarnings() {
+  try {
+    const res = await fetch('backend/api/earnings/summary.php', { credentials: 'include' });
+    const result = await res.json();
+    if (!result.success) {
+      if (res.status === 401) window.location.href = 'login.html';
+      return;
+    }
+    const d = result.data;
+    document.getElementById('earningsTotal').textContent = fmt(d.total_earnings) + ' MRU';
+    document.getElementById('rowSales').textContent = fmt(d.sales) + ' MRU';
+    document.getElementById('rowShipping').textContent = fmt(d.shipping_cost) + ' MRU';
+    document.getElementById('rowCommission').textContent = '- ' + fmt(d.commission) + ' MRU';
+    document.getElementById('rowNet').textContent = fmt(d.total_earnings) + ' MRU';
+
+    const chartEl = document.getElementById('chartContainer');
+    if (!d.monthly_chart.length) {
+      chartEl.innerHTML = '<p style="text-align:center;color:var(--neutral-400);width:100%;">لا توجد بيانات كافية بعد</p>';
+      return;
+    }
+    const maxVal = Math.max(...d.monthly_chart.map(m => m.value), 1);
+    chartEl.innerHTML = d.monthly_chart.map((m, i) => {
+      const heightPct = Math.max(6, (m.value / maxVal) * 100);
+      const isLast = i === d.monthly_chart.length - 1;
+      return `
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;">
+          <div style="width:100%;background:${isLast ? 'var(--green-700)' : 'var(--green-300)'};border-radius:4px 4px 0 0;height:${heightPct}%;"></div>
+          <span style="font-size:11px;color:${isLast ? 'var(--green-700)' : 'var(--neutral-500)'};font-weight:${isLast ? 700 : 400};">${m.month}</span>
+        </div>`;
+    }).join('');
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+async function requestWithdraw() {
+  const btn = document.getElementById('withdrawBtn');
+  btn.disabled = true;
+  btn.textContent = 'جاري الإرسال...';
+  try {
+    const res = await fetch('backend/api/earnings/withdraw-request.php', {
+      method: 'POST',
+      credentials: 'include'
+    });
+    const result = await res.json();
+    alert(result.message);
+  } catch (err) {
+    alert('تعذر الاتصال بالخادم');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'طلب سحب الأرباح';
+  }
+}
+
+loadEarnings();
+</script>
+
+</body>
+</html>

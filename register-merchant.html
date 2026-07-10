@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إنشاء متجر - قطعتي</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body style="background: var(--bg-cream); min-height: 100vh; padding-bottom: 40px;">
+
+<div class="page-header">
+  <a href="register.html" class="back-btn">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+  </a>
+  <span class="page-header-title">إنشاء متجر جديد</span>
+  <div style="width:38px;"></div>
+</div>
+
+<div style="padding: 20px 20px 48px; max-width: 540px; margin: 0 auto;">
+
+  <div class="logo-upload">
+    <div class="logo-upload-circle" onclick="document.getElementById('logoInput').click()">
+      <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    </div>
+    <span class="logo-upload-label">أضف شعار المتجر</span>
+    <input type="file" id="logoInput" accept="image/*" style="display:none" onchange="previewLogo(event)" />
+  </div>
+
+  <form onsubmit="handleCreate(event)">
+    <div class="form-group">
+      <label class="form-label">اسم المتجر</label>
+      <input type="text" class="form-input" id="mStoreName" placeholder="أدخل اسم متجرك" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">وصف المتجر</label>
+      <textarea class="form-input form-textarea" id="mDescription" placeholder="اكتب وصفاً مختصراً لمتجرك وما يقدمه..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">المدينة</label>
+      <select class="form-input form-select" id="mCity">
+        <option value="" disabled selected>اختر مدينتك</option>
+        <option>نواكشوط</option>
+        <option>نواذيبو</option>
+        <option>روصو</option>
+        <option>كيفة</option>
+        <option>كيهيدي</option>
+        <option>سيليبابي</option>
+        <option>أطار</option>
+        <option>أم التونسي</option>
+        <option>تيجكجة</option>
+        <option>زويرات</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">رقم الهاتف</label>
+      <input type="tel" class="form-input" id="mPhone" placeholder="+222 XXXXXXXX" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">كلمة المرور</label>
+      <div class="form-input-icon">
+        <input type="password" class="form-input" id="mPass" placeholder="أدخل كلمة مرور قوية" />
+        <button type="button" class="input-icon-btn" onclick="togglePass()">
+          <svg id="mEye" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div style="height: 8px;"></div>
+    <button type="submit" class="btn btn-primary btn-full">إنشاء المتجر</button>
+  </form>
+</div>
+
+<script>
+function previewLogo(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const circle = document.querySelector('.logo-upload-circle');
+  const reader = new FileReader();
+  reader.onload = ev => {
+    circle.innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function togglePass() {
+  const input = document.getElementById('mPass');
+  const icon = document.getElementById('mEye');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  } else {
+    input.type = 'password';
+    icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  }
+}
+
+function handleCreate(e) {
+  e.preventDefault();
+  const store_name = document.getElementById('mStoreName').value.trim();
+  const description = document.getElementById('mDescription').value.trim();
+  const city = document.getElementById('mCity').value;
+  const phone = document.getElementById('mPhone').value.trim();
+  const password = document.getElementById('mPass').value;
+  const logoFile = document.getElementById('logoInput').files[0];
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+
+  if (!store_name || !phone || !password) {
+    alert('الرجاء تعبئة اسم المتجر ورقم الهاتف وكلمة المرور');
+    return;
+  }
+
+  const form = new FormData();
+  form.append('store_name', store_name);
+  form.append('description', description);
+  form.append('city', city);
+  form.append('phone', phone);
+  form.append('password', password);
+  if (logoFile) form.append('logo', logoFile);
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'جاري إنشاء المتجر...';
+
+  fetch('backend/api/auth/register-merchant.php', {
+    method: 'POST',
+    credentials: 'include',
+    body: form
+  })
+    .then(res => res.json())
+    .then(result => {
+      if (result.success) {
+        window.location.href = 'dashboard.html';
+      } else {
+        alert(result.message || 'تعذر إنشاء المتجر');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'إنشاء المتجر';
+      }
+    })
+    .catch(() => {
+      alert('تعذر الاتصال بالخادم');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'إنشاء المتجر';
+    });
+}
+</script>
+</body>
+</html>

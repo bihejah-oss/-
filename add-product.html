@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إضافة منتج - قطعتي</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { background: var(--bg-cream); padding-bottom: 40px; }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <a href="products.html" class="back-btn">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+  </a>
+  <span class="page-header-title">إضافة منتج جديد</span>
+  <div style="width: 38px;"></div>
+</div>
+
+<div class="photo-upload-grid">
+  <div class="photo-upload-slot" onclick="triggerUpload(0)">
+    <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+  </div>
+  <div class="photo-upload-slot" onclick="triggerUpload(1)">
+    <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+  </div>
+  <div class="photo-upload-slot" onclick="triggerUpload(2)">
+    <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+  </div>
+</div>
+
+<div class="photo-upload-caption">
+  ضف صور المنتج
+  <span>يمكنك إضافة حتى 6 صور</span>
+</div>
+
+<input type="file" id="photoInput" accept="image/*" style="display:none" onchange="previewPhoto(event)" />
+
+<div style="padding: 0 20px 32px;">
+  <form onsubmit="handlePublish(event)">
+    <div class="form-group">
+      <label class="form-label">اسم المنتج</label>
+      <input type="text" class="form-input" id="pName" placeholder="اكتب اسم المنتج" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">الفئة</label>
+      <select class="form-input form-select" id="pCategory">
+        <option value="" disabled selected>اختر الفئة</option>
+        <option value="1">إطارات</option>
+        <option value="2">بطاريات</option>
+        <option value="3">زيوت ومواد</option>
+        <option value="4">فرامل</option>
+        <option value="5">ناقل الحركة</option>
+        <option value="6">كهرباء ومحركات</option>
+        <option value="7">إكسسوارات وأدوات</option>
+        <option value="8">فلاتر</option>
+        <option value="9">أخرى</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">الكمية</label>
+        <input type="number" class="form-input" id="pQuantity" placeholder="اكتب الكمية" min="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">السعر</label>
+        <div style="position: relative;">
+          <input type="number" class="form-input" id="pPrice" placeholder="0" min="0" style="padding-left: 52px;" />
+          <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:700;color:var(--neutral-500);">MRU</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">الوصف</label>
+      <textarea class="form-input form-textarea" id="pDescription" placeholder="اكتب وصف المنتج بالتفصيل..." style="min-height: 140px;"></textarea>
+    </div>
+
+    <div style="height: 8px;"></div>
+    <button type="submit" class="btn btn-primary btn-full">نشر المنتج</button>
+  </form>
+</div>
+
+<script>
+let currentSlot = 0;
+const slots = document.querySelectorAll('.photo-upload-slot');
+const selectedFiles = []; // يحتفظ بملفات الصور المختارة لكل خانة
+
+function triggerUpload(idx) {
+  currentSlot = idx;
+  document.getElementById('photoInput').click();
+}
+
+function previewPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  selectedFiles[currentSlot] = file;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    slots[currentSlot].innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" />`;
+    slots[currentSlot].style.border = 'none';
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function handlePublish(e) {
+  e.preventDefault();
+
+  const name = document.getElementById('pName').value.trim();
+  const category_id = document.getElementById('pCategory').value;
+  const quantity = document.getElementById('pQuantity').value;
+  const price = document.getElementById('pPrice').value;
+  const description = document.getElementById('pDescription').value.trim();
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+
+  if (!name || !price) {
+    alert('الرجاء إدخال اسم المنتج والسعر على الأقل');
+    return;
+  }
+
+  const form = new FormData();
+  form.append('name', name);
+  if (category_id) form.append('category_id', category_id);
+  form.append('quantity', quantity || 0);
+  form.append('price', price);
+  form.append('description', description);
+  selectedFiles.forEach(file => {
+    if (file) form.append('photos[]', file);
+  });
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'جاري النشر...';
+
+  fetch('backend/api/products/create.php', {
+    method: 'POST',
+    credentials: 'include',
+    body: form
+  })
+    .then(res => res.json())
+    .then(result => {
+      if (result.success) {
+        window.location.href = 'products.html';
+      } else {
+        alert(result.message || 'تعذر نشر المنتج');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'نشر المنتج';
+      }
+    })
+    .catch(() => {
+      alert('تعذر الاتصال بالخادم');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'نشر المنتج';
+    });
+}
+</script>
+
+</body>
+</html>

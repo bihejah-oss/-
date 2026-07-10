@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إنشاء حساب - قطعتي</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card" style="max-width: 480px;">
+    <h2 style="font-size: 26px; font-weight: 700; text-align: center; margin-bottom: 6px;">إنشاء حساب</h2>
+    <p style="text-align: center; font-size: 15px; color: var(--neutral-500); margin-bottom: 28px;">اختر نوع الحساب</p>
+
+    <div class="account-type-grid">
+      <a href="register-user.html" class="account-type-card">
+        <div class="account-type-icon">
+          <svg width="56" height="56" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" fill="var(--green-700)"/><path d="M20 21a8 8 0 1 0-16 0" stroke="var(--green-700)" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <span class="account-type-label">مستخدم</span>
+      </a>
+
+      <a href="register-merchant.html" class="account-type-card">
+        <div class="account-type-icon">
+          <svg width="56" height="56" fill="none" viewBox="0 0 24 24">
+            <rect x="2" y="7" width="20" height="14" rx="2" fill="var(--green-700)" opacity=".15"/>
+            <path d="M2 10h20M2 10V7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v3" stroke="var(--green-700)" stroke-width="1.5"/>
+            <path d="M7 21V10M17 21V10" stroke="var(--green-700)" stroke-width="1.5"/>
+            <path d="M7 21h10" stroke="var(--green-700)" stroke-width="1.5"/>
+            <rect x="2" y="3" width="20" height="4" rx="1.5" fill="var(--green-700)" opacity=".3"/>
+            <path d="M9 14h6M9 17h6" stroke="var(--green-700)" stroke-width="1.5" stroke-linecap="round"/>
+            <rect x="2" y="7" width="20" height="14" rx="2" stroke="var(--green-700)" stroke-width="2"/>
+          </svg>
+        </div>
+        <span class="account-type-label">تاجر</span>
+      </a>
+    </div>
+
+    <div class="auth-footer" style="margin-top: 16px;">
+      لديك حساب بالفعل؟ <a href="login.html">تسجيل الدخول</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>
